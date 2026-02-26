@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Ficha del perro</title>
+</head>
+<body>
+  <div id="contenido">Cargando...</div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id");
+
+    const AIRTABLE_TOKEN = "TU_TOKEN_AQUI";
+    const BASE_ID = "TU_BASE_ID_AQUI";
+    const TABLE_NAME = "NombreDeTuTabla";
+
+    async function cargarPerro() {
+      const url = `https://api.airtable.com/v0/${BASE_ID}/${TABLE_NAME}?filterByFormula={public_id}='${id}'`;
+
+      const response = await fetch(url, {
+        headers: {
+          Authorization: `Bearer ${AIRTABLE_TOKEN}`
+        }
+      });
+
+      const data = await response.json();
+
+      if (data.records.length === 0) {
+        document.getElementById("contenido").innerHTML = "Perro no encontrado";
+        return;
+      }
+
+      const perro = data.records[0].fields;
+
+      document.getElementById("contenido").innerHTML = `
+        <h1>${perro.Nombre}</h1>
+        <p><strong>Teléfono:</strong> ${perro.Telefono}</p>
+        <p><strong>Alergias:</strong> ${perro.Alergias}</p>
+      `;
+    }
+
+    cargarPerro();
+  </script>
+</body>
+</html>
